@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>QuickBill | Smart Bill Generator System</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- FontAwesome Icons for modern look -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Main Style Sheet -->
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="app-container">
+        <!-- Dashboard Header -->
+        <header class="app-header">
+            <div class="header-brand">
+                <div class="brand-logo-container">
+                    <svg viewBox="0 0 24 24" fill="none" class="brand-logo" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M12 2L2 7L12 12L22 7L12 2Z" fill="url(#blue-grad)" />
+                        <path d="M2 17L12 22L22 17" stroke="url(#blue-grad)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                        <path d="M2 12L12 17L22 12" stroke="url(#blue-grad)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                        <defs>
+                            <linearGradient id="blue-grad" x1="2" y1="2" x2="22" y2="22" gradientUnits="userSpaceOnUse">
+                                <stop offset="0%" stop-color="#2563eb" />
+                                <stop offset="100%" stop-color="#06b6d4" />
+                            </linearGradient>
+                        </defs>
+                    </svg>
+                </div>
+                <div class="brand-text">
+                    <h1>QuickBill Pro</h1>
+                    <p>Smart Billing & Invoice Generator</p>
+                </div>
+            </div>
+            <div class="header-meta">
+                <span class="live-indicator"><span class="pulse-dot"></span>Real-Time Sync</span>
+                <div class="date-badge" id="current-date-badge"></div>
+            </div>
+        </header>
+
+        <!-- Main Workspace -->
+        <main class="workspace">
+            <!-- Left Side: Configurator Form -->
+            <section class="config-panel">
+                <!-- Customer Information Card -->
+                <div class="card">
+                    <div class="card-header">
+                        <div class="card-icon"><i class="fa-solid fa-user-tie"></i></div>
+                        <h2>Customer Details</h2>
+                    </div>
+                    <div class="card-body grid-2">
+                        <div class="form-group">
+                            <label for="customer-name">Customer Name <span class="required">*</span></label>
+                            <div class="input-with-icon">
+                                <i class="fa-regular fa-user"></i>
+                                <input type="text" id="customer-name" placeholder="Enter customer name" autocomplete="off" required>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label for="item-count">Number of Items</label>
+                            <div class="input-with-icon">
+                                <i class="fa-solid fa-list-ol"></i>
+                                <input type="number" id="item-count" min="1" max="50" value="1" placeholder="1">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Dynamic Items Entry Card -->
+                <div class="card items-card">
+                    <div class="card-header space-between">
+                        <div class="header-title">
+                            <div class="card-icon"><i class="fa-solid fa-boxes-stacked"></i></div>
+                            <h2>Invoice Items</h2>
+                        </div>
+                        <span class="badge" id="items-badge">1 Item</span>
+                    </div>
+                    
+                    <div class="card-body">
+                        <!-- Items Table Header (hidden on mobile, visible on desktop) -->
+                        <div class="items-form-header">
+                            <span class="col-name">Product Name</span>
+                            <span class="col-qty">Qty</span>
+                            <span class="col-price">Price (₹)</span>
+                            <span class="col-amt">Amount</span>
+                            <span class="col-action"></span>
+                        </div>
+
+                        <!-- Dynamic Row Container -->
+                        <div class="items-list" id="items-list-container">
+                            <!-- Rows will be dynamically injected here by app.js -->
+                        </div>
+
+                        <!-- Add Item Button -->
+                        <button type="button" class="btn btn-secondary btn-full" id="add-item-btn">
+                            <i class="fa-solid fa-plus"></i> Add Line Item
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Quick Action Buttons -->
+                <div class="form-actions">
+                    <button type="button" class="btn btn-outline" id="clear-form-btn">
+                        <i class="fa-solid fa-trash-can"></i> Clear Form
+                    </button>
+                    <div class="invoice-actions">
+                        <button type="button" class="btn btn-primary" id="download-pdf-btn">
+                            <i class="fa-solid fa-file-pdf"></i> Download PDF
+                        </button>
+                        <button type="button" class="btn btn-accent" id="print-bill-btn">
+                            <i class="fa-solid fa-print"></i> Print Invoice
+                        </button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Right Side: Invoice Receipt Live Preview -->
+            <section class="preview-panel">
+                <div class="sticky-container">
+                    <div class="preview-header-bar">
+                        <span><i class="fa-regular fa-eye"></i> Live Receipt Preview</span>
+                        <span class="badge badge-success">Active</span>
+                    </div>
+
+                    <!-- The invoice receipt card that will be printed / downloaded -->
+                    <div class="invoice-container" id="invoice-receipt">
+                        <!-- Invoice Header -->
+                        <div class="invoice-header">
+                            <div class="company-details">
+                                <div class="company-logo-placeholder">
+                                    <svg viewBox="0 0 100 100" class="invoice-logo" xmlns="http://www.w3.org/2000/svg">
+                                        <!-- Styled elegant tech logo -->
+                                        <circle cx="50" cy="50" r="45" fill="#f8fafc" stroke="#2563eb" stroke-width="6"/>
+                                        <path d="M50 18 L25 35 L25 65 L50 82 L75 65 L75 35 Z" fill="#2563eb" opacity="0.1" />
+                                        <path d="M50 25 L32 38 L32 62 L50 75 L68 62 L68 38 Z" fill="none" stroke="#2563eb" stroke-width="4" stroke-linejoin="round" />
+                                        <path d="M42 45 L50 53 L68 35" fill="none" stroke="#0ea5e9" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" />
+                                    </svg>
+                                    <div class="logo-text">
+                                        <span class="logo-title">APEX TECH</span>
+                                        <span class="logo-subtitle">INVOICE GATEWAY</span>
+                                    </div>
+                                </div>
+                                <div class="company-address">
+                                    <p class="company-name">Apex Technologies Pvt. Ltd.</p>
+                                    <p>Tech Park, Phase-II, Outer Ring Road</p>
+                                    <p>Bengaluru, Karnataka - 560103</p>
+                                    <p>GSTIN: 29AAAAA1111A1Z1</p>
+                                    <p>Email: billing@apextech.com</p>
+                                </div>
+                            </div>
+                            <div class="invoice-meta-data">
+                                <div class="invoice-title-badge">INVOICE</div>
+                                <table class="meta-table">
+                                    <tr>
+                                        <td>Invoice No:</td>
+                                        <td class="bold text-right" id="invoice-no-val">INV-2026-0001</td>
+                                    </tr>
+                                    <tr>
+                                        <td>Date:</td>
+                                        <td class="bold text-right" id="invoice-date-val">12-Jun-2026</td>
+                                    </tr>
+                                    <tr>
+                                        <td>Due Date:</td>
+                                        <td class="bold text-right" id="invoice-due-val">12-Jun-2026</td>
+                                    </tr>
+                                    <tr>
+                                        <td>Payment:</td>
+                                        <td class="bold text-right text-success">PAID</td>
+                                    </tr>
+                                </table>
+                            </div>
+                        </div>
+
+                        <hr class="invoice-divider">
+
+                        <!-- Billing Information -->
+                        <div class="billing-info">
+                            <div class="bill-to">
+                                <span class="info-label">BILLED TO:</span>
+                                <h3 id="receipt-customer-name">Valued Customer</h3>
+                                <p class="client-sub">Standard Walk-in Client</p>
+                            </div>
+                            <div class="payment-method">
+                                <span class="info-label">PAYMENT DETAILS:</span>
+                                <h3>Digital Settlement</h3>
+                                <p>UPI / Card Transaction</p>
+                            </div>
+                        </div>
+
+                        <!-- Bill Table -->
+                        <div class="invoice-table-wrapper">
+                            <table class="receipt-table" id="receipt-items-table">
+                                <thead>
+                                    <tr>
+                                        <th class="text-left">Item Description</th>
+                                        <th class="text-center">Qty</th>
+                                        <th class="text-right">Price (₹)</th>
+                                        <th class="text-right">Amount (₹)</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="receipt-table-body">
+                                    <!-- Populated in real time -->
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <!-- Calculations Summary -->
+                        <div class="invoice-totals">
+                            <div class="totals-spacer">
+                                <div class="invoice-note">
+                                    <p class="note-title">Notes / Terms</p>
+                                    <p>This is a computer-generated invoice. It does not require a physical signature. Goods once sold cannot be returned, only exchanged within 7 days.</p>
+                                </div>
+                            </div>
+                            <div class="totals-table-wrapper">
+                                <table class="totals-table">
+                                    <tr>
+                                        <td>Subtotal:</td>
+                                        <td class="text-right" id="receipt-subtotal">₹0.00</td>
+                                    </tr>
+                                    <tr>
+                                        <td>GST (5%):</td>
+                                        <td class="text-right" id="receipt-tax">₹0.00</td>
+                                    </tr>
+                                    <tr class="grand-total-row">
+                                        <td>Grand Total:</td>
+                                        <td class="text-right text-primary font-large" id="receipt-grand-total">₹0.00</td>
+                                    </tr>
+                                </table>
+                            </div>
+                        </div>
+
+                        <!-- Invoice Footer -->
+                        <div class="invoice-footer">
+                            <p class="thank-you-msg">Thank You! Visit Again.</p>
+                            <p class="support-contact">For billing support, reach out to support@apextech.com or call +91 80 4444 8888</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- Toast Notification Container -->
+    <div class="toast-container" id="toast-container"></div>
+
+    <!-- html2pdf.js CDN library -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js" integrity="sha512-GsLlZN/3F2ErC5IfS51gCF1YqRyibGDzoLDxPQ55YQLJD05ocsen0V65C5jXtRJnqcgg1w8qi4khKC84UrAt1g==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+    <!-- App Script -->
+    <script src="app.js"></script>
+</body>
+</html>
